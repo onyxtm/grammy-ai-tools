@@ -1,0 +1,17 @@
+{
+  "name": "__PROJECT_NAME__",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx src/main.ts"
+  },
+  "dependencies": {
+    "@onyxtm/grammy-ai": "latest",
+    "@onyxtm/grammy-ai-providers": "latest",
+    "grammy": "1.41.1"
+  },
+  "devDependencies": {
+    "tsx": "^4.20.6",
+    "typescript": "5.9.3"
+  }
+}

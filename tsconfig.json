@@ -1,0 +1,16 @@
+{
+  "files": [],
+  "references": [
+    { "path": "./packages/grammy-ai" },
+    { "path": "./packages/providers" },
+    { "path": "./packages/storage-redis" },
+    { "path": "./packages/storage-postgres" },
+    { "path": "./packages/rag" },
+    { "path": "./packages/rag-pgvector" },
+    { "path": "./packages/rag-pinecone" },
+    { "path": "./packages/rag-qdrant" },
+    { "path": "./packages/mcp" },
+    { "path": "./packages/evals" },
+    { "path": "./packages/create-grammy-ai" }
+  ]
+}

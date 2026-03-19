@@ -1,0 +1,23 @@
+{
+  "name": "@onyxtm/example-07-multimodal-voice-image",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Voice and image ingestion",
+  "license": "Apache-2.0",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json --noEmit",
+    "dev": "tsx src/main.ts",
+    "lint": "eslint \"src/**/*.ts\" \"test/**/*.ts\"",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "coverage": "vitest run --coverage",
+    "smoke": "vitest run test/smoke.test.ts"
+  },
+  "dependencies": {
+    "@onyxtm/grammy-ai": "workspace:*", "@onyxtm/grammy-ai-providers": "workspace:*", "grammy": "1.41.1"
+  }
+}

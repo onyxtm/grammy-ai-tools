@@ -1,0 +1,26 @@
+{
+  "name": "create-grammy-ai",
+  "version": "0.1.0",
+  "description": "CLI to scaffold production-ready @onyxtm/grammy-ai bots",
+  "license": "Apache-2.0",
+  "type": "module",
+  "bin": {
+    "create-grammy-ai": "dist/index.js"
+  },
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": ["dist", "templates"],
+  "publishConfig": { "access": "public" },
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "build": "tsup src/index.ts --format esm --dts --clean",
+    "dev": "tsx src/index.ts",
+    "lint": "eslint \"src/**/*.ts\"",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "coverage": "vitest run --coverage"
+  },
+  "dependencies": {
+    "commander": "^14.0.1"
+  }
+}
