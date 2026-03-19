@@ -4,9 +4,12 @@ import { createRedisMemoryAdapter, type RedisLike } from "../src/index";
 class FakeRedis implements RedisLike {
   private readonly data = new Map<string, string[]>();
   failPing = false;
+  throwNonError = false;
+  lastLrange: { key: string; start: number; stop: number } | undefined;
   expirations: Array<{ key: string; seconds: number }> = [];
 
-  async lrange(key: string): Promise<string[]> {
+  async lrange(key: string, start: number, stop: number): Promise<string[]> {
+    this.lastLrange = { key, start, stop };
     return this.data.get(key) ?? [];
   }
 
@@ -28,10 +31,17 @@ class FakeRedis implements RedisLike {
   }
 
   async ping(): Promise<string> {
+    if (this.throwNonError) {
+      throw "redis-non-error";
+    }
     if (this.failPing) {
       throw new Error("redis-down");
     }
     return "PONG";
+  }
+
+  getList(key: string): string[] {
+    return this.data.get(key) ?? [];
   }
 }
 
@@ -83,6 +93,30 @@ describe("Redis memory adapter", () => {
     expect(cleared.messages).toHaveLength(0);
   });
 
+  test("uses custom prefixes and handles empty setSession payloads", async () => {
+    const redis = new FakeRedis();
+    const adapter = createRedisMemoryAdapter({
+      redis,
+      prefix: "custom",
+      ttlSeconds: 10
+    });
+
+    await adapter.setSession({
+      sessionId: "chat-empty",
+      messages: []
+    });
+
+    expect(redis.getList("custom:memory:chat-empty")).toEqual([]);
+    expect(redis.expirations).toEqual([{ key: "custom:memory:chat-empty", seconds: 10 }]);
+
+    await adapter.getSession("chat-empty");
+    expect(redis.lastLrange).toEqual({
+      key: "custom:memory:chat-empty",
+      start: 0,
+      stop: -1
+    });
+  });
+
   test("adds missing timestamp in parsed messages", async () => {
     const redis = new FakeRedis();
     await redis.rpush("grammy-ai:memory:chat-3", JSON.stringify({ role: "user", content: "x" }));
@@ -100,6 +134,25 @@ describe("Redis memory adapter", () => {
     await expect(adapter.healthCheck()).resolves.toEqual({
       ok: false,
       details: "redis-down"
+    });
+  });
+
+  test("reports healthy ping responses and default non-Error failures", async () => {
+    const healthyRedis = new FakeRedis();
+    const healthyAdapter = createRedisMemoryAdapter({ redis: healthyRedis });
+
+    await expect(healthyAdapter.healthCheck()).resolves.toEqual({
+      ok: true,
+      details: "PONG"
+    });
+
+    const nonErrorRedis = new FakeRedis();
+    nonErrorRedis.throwNonError = true;
+    const unhealthyAdapter = createRedisMemoryAdapter({ redis: nonErrorRedis });
+
+    await expect(unhealthyAdapter.healthCheck()).resolves.toEqual({
+      ok: false,
+      details: "Redis ping failed"
     });
   });
 });

@@ -5,15 +5,24 @@ class FakePool implements PgPoolLike {
   private readonly rows: Array<{ session_id: string; idx: number; role: string; content: string; name: string | null; timestamp: number; metadata: Record<string, unknown> | null }> = [];
   readonly queries: string[] = [];
   failHealth = false;
+  throwNonError = false;
+  emptyNextIndex = false;
 
   async query<T = unknown>(text: string, values?: unknown[]): Promise<{ rows: T[] }> {
     this.queries.push(text);
+
+    if (this.throwNonError && text === "SELECT 1") {
+      throw "pg-non-error";
+    }
 
     if (this.failHealth && text === "SELECT 1") {
       throw new Error("pg-down");
     }
 
     if (text.includes("SELECT COALESCE(MAX(idx)")) {
+      if (this.emptyNextIndex) {
+        return { rows: [] as T[] };
+      }
       const sessionId = values?.[0] as string;
       const max = this.rows.filter((row) => row.session_id === sessionId).reduce((acc, row) => Math.max(acc, row.idx), -1);
       return { rows: [{ next_idx: max + 1 } as T] };
@@ -53,6 +62,13 @@ class FakePool implements PgPoolLike {
 }
 
 describe("Postgres memory adapter", () => {
+  test("supports helper creation without injected pool", () => {
+    const adapter = createPostgresMemoryAdapter({
+      autoCreateTable: false
+    });
+    expect(adapter).toBeDefined();
+  });
+
   test("appends and loads session", async () => {
     const adapter = createPostgresMemoryAdapter({ pool: new FakePool() });
 
@@ -96,6 +112,40 @@ describe("Postgres memory adapter", () => {
     expect(session.messages).toHaveLength(0);
   });
 
+  test("skips sparse entries in setSession and uses next_idx fallback", async () => {
+    const pool = new FakePool();
+    const adapter = createPostgresMemoryAdapter({ pool });
+    const sparseMessages = [
+      {
+        role: "user" as const,
+        content: "first",
+        timestamp: 1
+      },
+      undefined
+    ] as unknown as Array<{
+      role: "user" | "assistant" | "system" | "tool";
+      content: string;
+      timestamp: number;
+      name?: string;
+      metadata?: Record<string, unknown>;
+    }>;
+
+    await adapter.setSession({
+      sessionId: "chat-4",
+      messages: sparseMessages
+    });
+
+    pool.emptyNextIndex = true;
+    await adapter.appendMessage("chat-4", {
+      role: "assistant",
+      content: "second",
+      timestamp: 2
+    });
+
+    const session = await adapter.getSession("chat-4");
+    expect(session.messages).toHaveLength(2);
+  });
+
   test("supports health checks and table auto-create toggle", async () => {
     const pool = new FakePool();
     const adapterNoCreate = createPostgresMemoryAdapter({
@@ -110,10 +160,21 @@ describe("Postgres memory adapter", () => {
     });
     expect(pool.queries.some((query) => query.includes("CREATE TABLE"))).toBe(false);
 
+    await expect(adapterNoCreate.healthCheck()).resolves.toEqual({
+      ok: true
+    });
+
     pool.failHealth = true;
     await expect(adapterNoCreate.healthCheck()).resolves.toEqual({
       ok: false,
       details: "pg-down"
+    });
+
+    pool.failHealth = false;
+    pool.throwNonError = true;
+    await expect(adapterNoCreate.healthCheck()).resolves.toEqual({
+      ok: false,
+      details: "Postgres health check failed"
     });
   });
 });

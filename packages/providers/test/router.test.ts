@@ -9,6 +9,21 @@ import {
 } from "../src/index";
 
 describe("ProviderRouter", () => {
+  test("returns configured targets", () => {
+    const primary: ProviderTarget = {
+      name: "primary",
+      model: () => ({})
+    };
+
+    const fallback: ProviderTarget = {
+      name: "fallback",
+      model: () => ({})
+    };
+
+    const router = createProviderRouter({ primary, fallbacks: [fallback] });
+    expect(router.getTargets().map((target) => target.name)).toEqual(["primary", "fallback"]);
+  });
+
   test("falls back when primary fails", async () => {
     const calls: string[] = [];
 
@@ -111,6 +126,28 @@ describe("ProviderRouter", () => {
     ).rejects.toThrow(/aborted/i);
   });
 
+  test("runs with timeout and attached signal when request succeeds", async () => {
+    const controller = new AbortController();
+
+    const router = createProviderRouter({
+      primary: {
+        name: "primary",
+        model: () => ({}),
+        timeoutMs: 50,
+        maxRetries: 0
+      }
+    });
+
+    await expect(
+      router.withFallback(async () => "ok", {
+        signal: controller.signal
+      })
+    ).resolves.toEqual({
+      provider: "primary",
+      value: "ok"
+    });
+  });
+
   test("opens circuit after repeated failures and routes to fallback", async () => {
     const router = createProviderRouter({
       primary: {
@@ -147,6 +184,91 @@ describe("ProviderRouter", () => {
     expect(second.value).toBe("fallback-2");
   });
 
+  test("moves circuit to half-open after reset window and retries primary", async () => {
+    const events: string[] = [];
+    let shouldFailPrimary = true;
+
+    const router = createProviderRouter({
+      primary: {
+        name: "primary",
+        model: () => ({})
+      },
+      fallbacks: [
+        {
+          name: "fallback",
+          model: () => ({})
+        }
+      ],
+      retry: { attempts: 0, baseDelayMs: 1, maxDelayMs: 1 },
+      circuitBreaker: { failureThreshold: 1, resetTimeoutMs: 5 },
+      logger: (event) => events.push(event.type)
+    });
+
+    await expect(
+      router.withFallback(async (target) => {
+        if (target.name === "primary" && shouldFailPrimary) {
+          throw new Error("primary down");
+        }
+        return target.name;
+      })
+    ).resolves.toEqual({
+      provider: "fallback",
+      value: "fallback"
+    });
+
+    await new Promise((resolve) => setTimeout(resolve, 8));
+    shouldFailPrimary = false;
+
+    await expect(
+      router.withFallback(async (target) => {
+        if (target.name === "primary") {
+          return "recovered";
+        }
+        return "fallback";
+      })
+    ).resolves.toEqual({
+      provider: "primary",
+      value: "recovered"
+    });
+
+    expect(events).toContain("circuit-half-open");
+  });
+
+  test("uses original target list when all targets are disabled", async () => {
+    const calls: string[] = [];
+    const router = createProviderRouter({
+      primary: {
+        name: "primary-disabled",
+        model: () => ({}),
+        maxRetries: 0,
+        isEnabled: () => false
+      },
+      fallbacks: [
+        {
+          name: "fallback-disabled",
+          model: () => ({}),
+          maxRetries: 0,
+          isEnabled: () => false
+        }
+      ]
+    });
+
+    await expect(
+      router.withFallback(async (target) => {
+        calls.push(target.name);
+        if (target.name.startsWith("primary")) {
+          throw new Error("primary failed");
+        }
+        return "fallback";
+      })
+    ).resolves.toEqual({
+      provider: "fallback-disabled",
+      value: "fallback"
+    });
+
+    expect(calls).toEqual(["primary-disabled", "fallback-disabled"]);
+  });
+
   test("throws when all providers fail", async () => {
     const router = createProviderRouter({
       primary: {
@@ -176,6 +298,7 @@ describe("provider presets", () => {
     for (const target of presets) {
       expect(target.name).toMatch(/:/);
       expect(typeof target.model).toBe("function");
+      expect(() => target.model()).not.toThrow();
     }
   });
 
