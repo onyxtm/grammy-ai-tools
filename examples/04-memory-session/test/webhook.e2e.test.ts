@@ -128,7 +128,7 @@ describe("webhook e2e", () => {
     } as never;
 
     const telegramCalls: TelegramApiCall[] = [];
-    bot.api.config.use(async (_prev: any, method: string, payload: Record<string, unknown> | undefined) => {
+    bot.api.config.use(async (_prev: unknown, method: string, payload: Record<string, unknown> | undefined) => {
       telegramCalls.push({
         method,
         payload: (payload ?? {}) as Record<string, unknown>

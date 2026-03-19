@@ -27,3 +27,4 @@ Use `@grammyjs/runner` for high-throughput long polling workers.
 - `docs/operations-runbook.md`
 - `docs/incident-playbook.md`
 - `docs/slo-alerting.md`
+- `docs/production-readiness-checklist.md`

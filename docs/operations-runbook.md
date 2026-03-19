@@ -30,7 +30,7 @@ This runbook covers day-2 operations for bots built with `@onyxtm/grammy-ai` in 
 
 Before each deploy:
 
-1. `pnpm run ci` passes on the target commit.
+1. `pnpm run ready:prod` passes on the target commit.
 2. Provider fallback chain is configured and tested.
 3. Limits are set:
    - `requestsPerMinute`

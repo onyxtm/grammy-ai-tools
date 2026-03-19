@@ -11,6 +11,14 @@ pnpm test
 pnpm smoke
 ```
 
+## Production readiness
+
+```bash
+pnpm run ready:prod
+```
+
+`ready:prod` runs CI gates, production dependency audit, and publish artifact verification.
+
 ## Test layers
 
 - Unit/integration tests in all packages
@@ -22,6 +30,7 @@ pnpm smoke
 - `packages/*`: publishable packages
 - `examples/*`: runnable example bots and smoke tests
 - `docs/*`: deployment and usage guides
+- `scripts/*`: release and readiness automation
 
 ## Operations Docs
 
@@ -30,3 +39,10 @@ pnpm smoke
 - `docs/operations-runbook.md`
 - `docs/incident-playbook.md`
 - `docs/slo-alerting.md`
+- `docs/production-readiness-checklist.md`
+- `docs/release-runbook.md`
+
+## Governance
+
+- `SECURITY.md`
+- `CONTRIBUTING.md`

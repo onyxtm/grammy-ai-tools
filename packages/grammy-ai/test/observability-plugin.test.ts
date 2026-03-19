@@ -9,6 +9,13 @@ import {
   sessionResolverFromConversation
 } from "../src/plugin";
 import { defineTool } from "../src/tools";
+import type { AiRuntime } from "../src/types";
+
+interface TestContext {
+  chat?: { id: number };
+  from?: { id: number };
+  ai?: AiRuntime;
+}
 
 describe("observability", () => {
   test("supports event subscriptions and unsubscription", () => {
@@ -92,7 +99,7 @@ describe("plugin helpers", () => {
       })
     });
 
-    const ctx = {
+    const ctx: TestContext = {
       chat: { id: 1 },
       from: { id: 2 }
     };
@@ -102,8 +109,11 @@ describe("plugin helpers", () => {
       nextCalled = true;
     });
 
-    expect((ctx as any).ai).toBeDefined();
-    expect(typeof (ctx as any).ai.chat).toBe("function");
+    expect(ctx.ai).toBeDefined();
+    if (!ctx.ai) {
+      throw new Error("Expected ai runtime to be attached");
+    }
+    expect(typeof ctx.ai.chat).toBe("function");
     expect(nextCalled).toBe(true);
   });
 
@@ -133,7 +143,7 @@ describe("plugin helpers", () => {
       })
     });
 
-    const ctx = {
+    const ctx: TestContext = {
       chat: { id: 1 },
       from: { id: 2 }
     };
@@ -143,7 +153,7 @@ describe("plugin helpers", () => {
       nextCalled = true;
     });
 
-    expect((ctx as any).ai).toBeDefined();
+    expect(ctx.ai).toBeDefined();
     expect(nextCalled).toBe(true);
   });
 

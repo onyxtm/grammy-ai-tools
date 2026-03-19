@@ -4,6 +4,14 @@
   "version": "0.0.0",
   "description": "Production-grade grammY AI tooling monorepo",
   "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/onyxtm/grammy-ai-tools.git"
+  },
+  "bugs": {
+    "url": "https://github.com/onyxtm/grammy-ai-tools/issues"
+  },
+  "homepage": "https://github.com/onyxtm/grammy-ai-tools#readme",
   "packageManager": "pnpm@10.6.2",
   "engines": {
     "node": ">=20"
@@ -17,6 +25,10 @@
     "coverage": "turbo run coverage",
     "smoke": "turbo run smoke",
     "ci": "pnpm lint && pnpm typecheck && pnpm test && pnpm coverage && pnpm smoke",
+    "audit:prod": "pnpm audit --prod --audit-level=high",
+    "verify:publish": "node scripts/verify-publish.mjs",
+    "ready:prod": "pnpm run ci && pnpm run audit:prod && pnpm run verify:publish",
+    "release:ready": "pnpm run ready:prod && pnpm changeset status",
     "changeset": "changeset",
     "version-packages": "changeset version",
     "release": "changeset publish"

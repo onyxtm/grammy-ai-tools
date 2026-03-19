@@ -1,6 +1,12 @@
-import { Bot } from "grammy";
-import { createGrammyAi, grammyAiMiddleware } from "@onyxtm/grammy-ai";
+import { Bot, type Context } from "grammy";
+import {
+  type AiFlavor,
+  createGrammyAi,
+  grammyAiMiddleware
+} from "@onyxtm/grammy-ai";
 import { createProviderRouter, openaiPreset } from "@onyxtm/grammy-ai-providers";
+
+type BotContext = AiFlavor<Context>;
 
 export function buildScenario() {
   return {
@@ -10,9 +16,9 @@ export function buildScenario() {
 }
 
 export function createBot() {
-  const bot = new Bot(process.env.BOT_TOKEN ?? "");
+  const bot = new Bot<BotContext>(process.env.BOT_TOKEN ?? "");
 
-  const plugin = createGrammyAi({
+  const plugin = createGrammyAi<Context>({
     providerRouter: createProviderRouter({
       primary: openaiPreset({ model: "gpt-4o-mini" })
     }),
@@ -22,10 +28,10 @@ export function createBot() {
     }
   });
 
-  bot.use(grammyAiMiddleware(plugin) as never);
+  bot.use(grammyAiMiddleware(plugin));
 
   bot.command("multi", async (ctx) => {
-    const result = await (ctx as any).ai.chat({
+    const result = await ctx.ai.chat({
       prompt: ctx.match.trim() || "Analyze attached voice/image and summarize"
     });
 

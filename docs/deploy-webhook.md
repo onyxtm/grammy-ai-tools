@@ -27,3 +27,4 @@ Use reverse proxy or platform ingress (Fly, Render, Railway, Kubernetes Ingress,
 - `docs/operations-runbook.md`
 - `docs/incident-playbook.md`
 - `docs/slo-alerting.md`
+- `docs/production-readiness-checklist.md`

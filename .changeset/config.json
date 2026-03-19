@@ -7,5 +7,14 @@
   "access": "public",
   "baseBranch": "main",
   "updateInternalDependencies": "patch",
-  "ignore": []
+  "ignore": [
+    "@onyxtm/example-01-basic-chat",
+    "@onyxtm/example-02-streaming-assistant",
+    "@onyxtm/example-03-tool-calling",
+    "@onyxtm/example-04-memory-session",
+    "@onyxtm/example-05-rag-retrieval",
+    "@onyxtm/example-06-moderation-safety",
+    "@onyxtm/example-07-multimodal-voice-image",
+    "@onyxtm/example-08-failover-retry-observability"
+  ]
 }

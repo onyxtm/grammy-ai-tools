@@ -1,7 +1,11 @@
 {
   "name": "__PROJECT_NAME__",
   "private": true,
+  "license": "Apache-2.0",
   "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "dev": "tsx src/main.ts"
   },

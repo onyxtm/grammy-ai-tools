@@ -9,9 +9,16 @@
   },
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
-  "files": ["dist", "templates"],
-  "publishConfig": { "access": "public" },
-  "engines": { "node": ">=20" },
+  "files": [
+    "dist",
+    "templates"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "build": "tsup src/index.ts --format esm --dts --clean",
     "dev": "tsx src/index.ts",
@@ -22,5 +29,21 @@
   },
   "dependencies": {
     "commander": "^14.0.1"
-  }
+  },
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/onyxtm/grammy-ai-tools.git",
+    "directory": "packages/create-grammy-ai"
+  },
+  "bugs": {
+    "url": "https://github.com/onyxtm/grammy-ai-tools/issues"
+  },
+  "homepage": "https://github.com/onyxtm/grammy-ai-tools#readme"
 }

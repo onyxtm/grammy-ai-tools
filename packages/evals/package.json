@@ -7,9 +7,15 @@
   "main": "dist/index.cjs",
   "module": "dist/index.js",
   "types": "dist/index.d.ts",
-  "files": ["dist"],
-  "publishConfig": { "access": "public" },
-  "engines": { "node": ">=20" },
+  "files": [
+    "dist"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=20"
+  },
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
@@ -28,5 +34,15 @@
   "dependencies": {
     "ai": "6.0.116",
     "zod": "4.3.6"
-  }
+  },
+  "sideEffects": false,
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/onyxtm/grammy-ai-tools.git",
+    "directory": "packages/evals"
+  },
+  "bugs": {
+    "url": "https://github.com/onyxtm/grammy-ai-tools/issues"
+  },
+  "homepage": "https://github.com/onyxtm/grammy-ai-tools#readme"
 }

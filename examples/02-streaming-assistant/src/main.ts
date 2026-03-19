@@ -1,10 +1,13 @@
-import { Bot } from "grammy";
+import { Bot, type Context } from "grammy";
 import {
+  type AiFlavor,
   createGrammyAi,
   createTelegramStreamer,
   grammyAiMiddleware
 } from "@onyxtm/grammy-ai";
 import { createProviderRouter, openaiPreset } from "@onyxtm/grammy-ai-providers";
+
+type BotContext = AiFlavor<Context>;
 
 export function buildScenario() {
   return {
@@ -14,15 +17,15 @@ export function buildScenario() {
 }
 
 export function createBot() {
-  const bot = new Bot(process.env.BOT_TOKEN ?? "");
+  const bot = new Bot<BotContext>(process.env.BOT_TOKEN ?? "");
 
-  const plugin = createGrammyAi({
+  const plugin = createGrammyAi<Context>({
     providerRouter: createProviderRouter({
       primary: openaiPreset({ model: "gpt-4o-mini" })
     })
   });
 
-  bot.use(grammyAiMiddleware(plugin) as never);
+  bot.use(grammyAiMiddleware(plugin));
 
   bot.command("stream", async (ctx) => {
     const streamer = await createTelegramStreamer(ctx, {
@@ -30,7 +33,7 @@ export function createBot() {
       updateIntervalMs: 500
     });
 
-    const result = await (ctx as any).ai.streamChat({
+    const result = await ctx.ai.streamChat({
       prompt: ctx.match.trim() || "Explain grammY middleware in 5 bullets",
       onToken: async (token: string) => {
         await streamer.push(token);

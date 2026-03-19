@@ -1,10 +1,16 @@
-import { Bot } from "grammy";
-import { createGrammyAi, grammyAiMiddleware } from "@onyxtm/grammy-ai";
+import { Bot, type Context } from "grammy";
+import {
+  type AiFlavor,
+  createGrammyAi,
+  grammyAiMiddleware
+} from "@onyxtm/grammy-ai";
 import {
   anthropicPreset,
   createProviderRouter,
   openaiPreset
 } from "@onyxtm/grammy-ai-providers";
+
+type BotContext = AiFlavor<Context>;
 
 export function buildScenario() {
   return {
@@ -14,9 +20,9 @@ export function buildScenario() {
 }
 
 export function createBot() {
-  const bot = new Bot(process.env.BOT_TOKEN ?? "");
+  const bot = new Bot<BotContext>(process.env.BOT_TOKEN ?? "");
 
-  const plugin = createGrammyAi({
+  const plugin = createGrammyAi<Context>({
     providerRouter: createProviderRouter({
       primary: openaiPreset({ model: "gpt-4o-mini", maxRetries: 1 }),
       fallbacks: [anthropicPreset({ model: "claude-3-5-haiku-latest", maxRetries: 1 })],
@@ -33,15 +39,15 @@ export function createBot() {
     }
   });
 
-  bot.use(grammyAiMiddleware(plugin) as never);
+  bot.use(grammyAiMiddleware(plugin));
 
   bot.command("health", async (ctx) => {
-    const health = await (ctx as any).ai.health();
+    const health = await ctx.ai.health();
     await ctx.reply(JSON.stringify(health, null, 2));
   });
 
   bot.command("resilient", async (ctx) => {
-    const result = await (ctx as any).ai.chat({
+    const result = await ctx.ai.chat({
       prompt: ctx.match.trim() || "Give me resilient bot architecture tips",
       idempotencyKey: `resilient:${ctx.msg?.message_id ?? Date.now()}`
     });
