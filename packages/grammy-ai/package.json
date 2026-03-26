@@ -32,12 +32,12 @@
     "coverage": "vitest run --coverage"
   },
   "dependencies": {
-    "@ai-sdk/provider": "^2.0.0",
-    "@opentelemetry/api": "^1.9.0",
+    "@ai-sdk/provider": "^3.0.8",
+    "@opentelemetry/api": "^1.9.1",
     "@onyxtm/grammy-ai-mcp": "workspace:*",
     "@onyxtm/grammy-ai-providers": "workspace:*",
     "@onyxtm/grammy-ai-rag": "workspace:*",
-    "ai": "6.0.116",
+    "ai": "6.0.138",
     "grammy": "1.41.1",
     "zod": "4.3.6"
   },
