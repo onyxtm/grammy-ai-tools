@@ -32,12 +32,12 @@
     "coverage": "vitest run --coverage"
   },
   "dependencies": {
-    "@ai-sdk/anthropic": "^2.0.12",
-    "@ai-sdk/google": "^2.0.19",
-    "@ai-sdk/groq": "^2.0.12",
-    "@ai-sdk/openai": "3.0.41",
-    "ai": "6.0.116",
-    "zod": "4.3.6"
+    "@ai-sdk/anthropic": "^3.0.73",
+    "@ai-sdk/google": "^3.0.66",
+    "@ai-sdk/groq": "^3.0.37",
+    "@ai-sdk/openai": "3.0.55",
+    "ai": "6.0.172",
+    "zod": "4.4.1"
   },
   "sideEffects": false,
   "repository": {
