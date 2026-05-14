@@ -32,8 +32,8 @@
     "coverage": "vitest run --coverage"
   },
   "dependencies": {
-    "ai": "6.0.116",
-    "zod": "4.3.6"
+    "ai": "6.0.182",
+    "zod": "4.4.3"
   },
   "sideEffects": false,
   "repository": {

@@ -18,6 +18,6 @@
     "smoke": "vitest run test/smoke.test.ts"
   },
   "dependencies": {
-    "@onyxtm/grammy-ai": "workspace:*", "@onyxtm/grammy-ai-providers": "workspace:*", "grammy": "1.41.1", "zod": "4.3.6"
+    "@onyxtm/grammy-ai": "workspace:*", "@onyxtm/grammy-ai-providers": "workspace:*", "grammy": "1.42.0", "zod": "4.4.3"
   }
 }
