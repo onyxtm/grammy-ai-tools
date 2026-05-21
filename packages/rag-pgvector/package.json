@@ -33,7 +33,7 @@
   },
   "dependencies": {
     "@onyxtm/grammy-ai-rag": "workspace:*",
-    "pg": "^8.16.3"
+    "pg": "^8.21.0"
   },
   "sideEffects": false,
   "repository": {
