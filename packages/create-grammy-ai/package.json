@@ -28,7 +28,7 @@
     "coverage": "vitest run --coverage"
   },
   "dependencies": {
-    "commander": "^14.0.1"
+    "commander": "^15.0.0"
   },
   "sideEffects": false,
   "exports": {

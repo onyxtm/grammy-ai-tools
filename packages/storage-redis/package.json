@@ -33,7 +33,7 @@
   },
   "dependencies": {
     "@onyxtm/grammy-ai": "workspace:*",
-    "ioredis": "^5.8.1"
+    "ioredis": "^5.11.1"
   },
   "sideEffects": false,
   "repository": {
