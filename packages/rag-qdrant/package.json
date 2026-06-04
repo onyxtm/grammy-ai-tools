@@ -33,7 +33,7 @@
   },
   "dependencies": {
     "@onyxtm/grammy-ai-rag": "workspace:*",
-    "@qdrant/js-client-rest": "^1.16.0"
+    "@qdrant/js-client-rest": "^1.18.0"
   },
   "sideEffects": false,
   "repository": {
